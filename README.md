@@ -9,7 +9,7 @@ onboarding, code changes, and reviews.
 From the local skills directory configured by your agent, clone the repository:
 
 ```bash
-git clone https://github.com/quangns/repo-aware-development.git
+git clone https://github.com/quangns/agent-code-standards.git repo-aware-development
 ```
 
 Keep the directory name `repo-aware-development` so it matches the name in
