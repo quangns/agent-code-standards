@@ -1,16 +1,23 @@
 ---
 name: repo-aware-development
 description: >-
-  Inspect a repository's architecture and coding conventions before working in it.
-  Use when onboarding or bootstrapping a repository, documenting architecture,
-  implementing or reviewing a change, or making code formatting consistent
-  across an existing project or monorepo.
+  Use when onboarding or bootstrapping a repository, implementing or reviewing a
+  code change, or keeping multiple coding agents aligned on the same repository
+  architecture, coding conventions, and security requirements.
 ---
 
 # Repository-aware development
 
 Use the repository's actual structure, contracts, and conventions to make the
 smallest complete change. Validate the affected entry points and callers.
+
+## One architecture per repository
+
+Use the same versioned architecture document and scoped repository rules in
+every agent session. The canonical document records the agreed boundaries and
+points to the configuration and checks that apply. See
+[shared agent guidance](references/architecture-memory.md#5-share-the-same-guidance-across-agents)
+to connect the same rules to each agent.
 
 ## 1. Establish scope and gather evidence
 
@@ -46,14 +53,24 @@ repository-wide reformat to the scope explicitly requested. When the task
 requires a shared style and no effective rule settles a conflict, ask which
 convention to adopt. For read-only reviews, report the observed variation.
 
-## 3. Reuse the architecture and its memory
+## 3. Check the architecture before editing
 
+- For a code change, identify the module that owns the behavior, the permitted
+  dependency direction, a compatible implementation to reuse, and the
+  security invariants and checks affected by the change. Verify these against
+  the canonical document, scoped rules, configuration, and source. Keep this
+  check brief for local edits.
 - Extend the established structure and keep dependencies flowing across the
   same boundaries. Where legacy code leaves a gap, add only the separation the
   task needs. For greenfield code, start with the simplest framework-native
   structure that fits the requirements. Label proposed patterns until source
   verifies them. Describe deployment tiers only when deployment facts support
   that description.
+- When code diverges from an explicit boundary, report the observed deviation
+  and keep new code on the approved path. If that path cannot satisfy the task
+  or applicable rules conflict, surface the conflict before changing the
+  boundary. Keep boundary changes within the authorized scope and record
+  approved decisions in the canonical document.
 - For explicit architecture bootstrap or the first substantive, authorized
   development change with no usable baseline, follow
   [Architecture memory](references/architecture-memory.md). Reuse the
@@ -62,10 +79,11 @@ convention to adopt. For read-only reviews, report the observed variation.
   formatting and read-only work can reuse existing docs directly. When the
   user explicitly requests bootstrap, keep the work documentation-only unless
   they also authorize source changes.
-- Before implementation, identify the relevant contract, reusable code,
-  affected callers, and verification commands. Prefer an existing
-  implementation, framework feature, or dependency that fits the contract.
-  Add only the code and tooling the task needs.
+- Keep responsibilities cohesive and use names and file placement consistent
+  with the owning module. Prefer the existing implementation, framework
+  feature, or dependency that fits the contract. Introduce an abstraction or
+  dependency only when its role is clear from the requirements and the
+  existing code cannot serve it.
 
 ## 4. Implement and verify the affected paths
 
@@ -76,27 +94,29 @@ convention to adopt. For read-only reviews, report the observed variation.
 - For behavior changes, inspect affected trust boundaries before editing and
   review them again against the final diff. Check applicable invariants such
   as authentication, ownership, validation, output handling, data integrity,
-  and secret handling. Add defensive regression checks with synthetic fixtures
-  where risk warrants. For explicit security reviews, assess source and
-  configuration defensively and report evidence, impact, and verification
-  gaps. Keep autonomous exploit testing, live probes, and production data
-  outside this workflow.
-- Run repository-defined, scoped formatting, lint, type, test, or build checks
-  appropriate to the change and permitted by the environment. Inspect what a
-  runner executes before trusting it on unfamiliar source. Use static evidence
-  and report unrun checks when untrusted code cannot run in an authorized,
-  isolated environment. Review the final diff for scope, unintended changes,
-  and lost working edits. For
-  security-sensitive changes, surface any unresolved material regression or
-  missing high-impact verification before claiming readiness.
+  and secret handling. Verify the established controls on the affected path
+  and the relevant denial or failure behavior. Use existing security tests or
+  add focused defensive regressions with synthetic fixtures when warranted.
+  For explicit security reviews, assess source and configuration defensively
+  and report evidence, impact, and verification gaps. Keep autonomous exploit
+  testing, live probes, and production data outside this workflow.
+- Check the final diff against the agreed module boundaries, dependency
+  direction, local style, and affected security controls. Run the applicable
+  repository-defined architecture, formatter, lint, type, test, and build
+  checks. Inspect what a runner executes on unfamiliar source and respect the
+  execution permissions. Use static evidence when a check cannot run and mark
+  the untested behavior as unverified. A failed or unverified required check,
+  an unresolved architecture violation, or a material security gap blocks a
+  ready-to-merge claim for the affected change.
 - Refresh architecture memory only when durable architecture, conventions,
   verification commands, or security boundaries change. Confirm its links and
   keep statements aligned with source.
 
 ## Report
 
-Use the user's language. State the observed conventions and material findings,
-the affected files, the checks actually run, and any unresolved gaps. For
-bootstrap, state which architecture document and agent guidance were reused or
-updated. For format-only work, state the applicable formatter and the scope
-that was checked.
+Use the user's language. For code changes, report where the change fits in the
+architecture, which security controls or failure paths were checked when
+relevant, and the actual check results. Identify failed or unverified checks
+and the reason. For bootstrap, state which canonical document and agent entry
+points were reused or updated. For format-only work, state the formatter and
+the paths checked.

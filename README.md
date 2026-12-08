@@ -19,6 +19,20 @@ Keep the directory name `repo-aware-development` so it matches the name in
 > architecture and conventions, then link that summary from the existing
 > agent guidance. Limit changes to documentation.
 
+## Use one architecture across agents
+
+Keep the agreed architecture in a versioned repository document such as
+`ARCHITECTURE.md`. Point Codex, Claude Code, Gemini CLI, or a ChatGPT project to
+that document and the same scoped rules. The skill asks each agent to check
+module boundaries, coding conventions, and security controls against the diff
+and report the results of the repository's existing checks. Follow the
+[shared guidance setup](references/architecture-memory.md#5-share-the-same-guidance-across-agents)
+for the tools your project uses.
+
+The strength of the verification depends on which repository checks each
+agent can run. A change with a required check still unverified is reported as
+such.
+
 ## Included files
 
 - [SKILL.md](SKILL.md) defines the repository discovery, implementation, and
